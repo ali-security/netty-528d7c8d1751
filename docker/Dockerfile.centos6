@@ -26,10 +26,13 @@ RUN curl -s "https://get.sdkman.io" | bash
 
 ARG java_version="8.0.302-zulu"
 ENV JAVA_VERSION $java_version
+# Optional: download URL for a JDK that SDKMAN no longer serves; it is then linked as the SDKMAN current java
+ARG java_url=""
 
 # Installing Java removing some unnecessary SDKMAN files
+RUN if [ -n "$java_url" ]; then mkdir -p /opt/jdk-local && curl -fsSL "$java_url" | tar -xz --strip-components=1 -C /opt/jdk-local; fi
 RUN bash -c "source $HOME/.sdkman/bin/sdkman-init.sh && \
-    yes | sdk install java $JAVA_VERSION && \
+    if [ -n \"$java_url\" ]; then mkdir -p $HOME/.sdkman/candidates/java && ln -sfn /opt/jdk-local $HOME/.sdkman/candidates/java/$JAVA_VERSION && ln -sfn $JAVA_VERSION $HOME/.sdkman/candidates/java/current; else yes | sdk install java $JAVA_VERSION; fi && \
     rm -rf $HOME/.sdkman/archives/* && \
     rm -rf $HOME/.sdkman/tmp/*"
 
@@ -41,4 +44,6 @@ RUN yum clean all && \
     rm -rf /var/cache/yum
 
 # when the JDK is GraalVM install native-image
-RUN if [ -O /root/.sdkman/candidates/java/current/bin/gu ]; then /root/.sdkman/candidates/java/current/bin/gu install native-image; else echo "Not GraalVM, skip installation of native-image" ; fi
+# Optional: URL of the native-image installable for a GraalVM whose gu component catalog is no longer online
+ARG native_image_url=""
+RUN if [ -n "$native_image_url" ]; then curl -fsSL -o /tmp/native-image.jar "$native_image_url" && /root/.sdkman/candidates/java/current/bin/gu install -L /tmp/native-image.jar && rm -f /tmp/native-image.jar; elif [ -O /root/.sdkman/candidates/java/current/bin/gu ]; then /root/.sdkman/candidates/java/current/bin/gu install native-image; else echo "Not GraalVM, skip installation of native-image" ; fi

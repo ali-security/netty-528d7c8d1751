@@ -1,0 +1,2 @@
+# SocketSslEchoTest runs in its own ci-pr.yml shard (testsuite-sslecho)
+**/SocketSslEchoTest*

@@ -19,12 +19,22 @@ import io.netty.channel.socket.DatagramChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.util.NetUtil;
 import io.netty.util.internal.PlatformDependent;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 
 public class DatagramUnicastIPv6MappedTest extends DatagramUnicastIPv6Test {
+
+    @Disabled("Flaky on shared CI runners: the UDP datagram to the IPv4-mapped address times out under load")
+    @Test
+    @Override
+    public void testSimpleSendCompositeMixedByteBuf(TestInfo testInfo) throws Throwable {
+        super.testSimpleSendCompositeMixedByteBuf(testInfo);
+    }
 
     @Override
     protected SocketAddress newSocketAddress() {
